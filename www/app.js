@@ -275,8 +275,10 @@ function settingsBody(){
   <div class="set-row"><label>Cached catalog data</label><button class="btn g" id="clrCache" type="button">Clear cache</button></div></div>`;
  else h=`<div class="set-card about"><div class="info-logo logo-loader"><img src="icons/icon.svg" alt=""></div><h2>${APP_NAME}</h2><p class="mu">Anime, movies &amp; series.</p>
   <div class="info-card"><p><b>OWNER :</b> HAISAM</p><p><b>MADE IN 2026</b></p><p class="mu">${APP_NAME} uses public endpoints and does not require an account.</p></div>
+  <div class="info-card"><div class="set-row"><label>App version<small id="verTxt">${window.xlBuild?"Build "+window.xlBuild:"Web version"}</small></label><button class="btn g" id="chkUpd" type="button">Check for updates</button></div></div>
   <h2>Sources</h2><ul class="info-list"><li>Anime catalog: AniList, with Jikan (MyAnimeList) as automatic backup.</li><li>Movie &amp; series catalog: Cinemeta and AnyPlay public APIs (no API key).</li><li>Playback: third-party streaming embeds; availability may vary by title and region.</li><li>Free public-domain films come from the Internet Archive.</li><li>Parallel requests plus in-memory and service-worker caching.</li></ul></div>`;
  body.innerHTML=h;
+ const cu=$("#chkUpd");if(cu)cu.onclick=async()=>{cu.disabled=true;cu.textContent="Checking...";const m=await(window.xlCheckUpdate?window.xlCheckUpdate(true):"");cu.disabled=false;cu.textContent="Check for updates";if(m)$("#verTxt").textContent=m};
  if(setTab==="account"&&window.accountView)window.accountView($("#acctBox"));
  const on=(id,ev,fn)=>{const el=$("#"+id);if(el)el[ev]=fn};
  on("fillT","onchange",e=>themeSet({fill:e.target.checked}));on("glassT","onchange",e=>themeSet({glass:e.target.checked}));on("glowT","onchange",e=>themeSet({glow:e.target.checked}));if(window.fxSettingsBind)window.fxSettingsBind();

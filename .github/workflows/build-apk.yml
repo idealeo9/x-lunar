@@ -15,6 +15,10 @@ jobs:
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0"
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
+      - name: Stamp build number (powers the in-app update notice)
+        run: |
+          echo "window.XL_BUILD=${{ github.run_number }};" > www/version.js
+          sed -i 's/const V="[^"]*"/const V="xlunar-b${{ github.run_number }}"/' www/sw.js
       - name: Build (release, signed with a CI keystore)
         run: ./build-apk.sh
       - uses: actions/upload-artifact@v4
@@ -25,4 +29,4 @@ jobs:
         run: |
           gh release create "apk-${{ github.run_number }}" X-Lunar-32.apk \
             --title "X-Lunar APK (build ${{ github.run_number }})" \
-            --notes "Install: download X-Lunar-32.apk on your phone and allow installing unknown apps."
+            --notes "$(git log -1 --pretty=%s)"
