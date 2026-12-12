@@ -1,0 +1,16 @@
+name: Build X-Lunar APK
+on: [workflow_dispatch, push]
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: android-actions/setup-android@v3
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Build (release, signed with a CI keystore)
+        run: ./build-apk.sh
+      - uses: actions/upload-artifact@v4
+        with: { name: X-Lunar-apk, path: X-Lunar-32.apk }
