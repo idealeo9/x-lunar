@@ -184,8 +184,30 @@ function profileRender(){
  };
  $("#pfReset").onclick=()=>{if(confirm("Reset your level, streak and badges on this device?")){S=blank();daily();save();profileRender();render()}};
 }
+/* ---------- Settings > Account tab (same data as the profile page) ---------- */
+window.accountView=el=>{
+ if(!el)return;
+ const p=prog(S.xp),got=BADGES.filter(b=>S.badges[b.id]).length,ds=Object.keys(S.days).sort()[0];
+ let since="today";try{if(ds)since=new Date(ds+"T00:00:00").toLocaleDateString(undefined,{year:"numeric",month:"short",day:"numeric"})}catch{}
+ let savedNow=S.stats.saved;try{savedNow=store.get().saved.length}catch{}
+ const tile=(n,l)=>`<div class="pf-tile"><b>${n}</b><small>${l}</small></div>`;
+ el.innerHTML=`<div class="set-card acct"><h2>Account</h2><p class="mu">Your profile lives on this device, so there is nothing to sign up for. Exploring since ${esc(since)}.</p>
+  <div class="pf-head" style="margin-top:12px"><div class="od-lvl" style="--p:${p.pct}%"><b>${p.l}</b><small>LEVEL</small></div>
+   <div style="flex:1;min-width:200px"><h1>${esc(rank(p.l))}</h1>
+    <div class="od-top" style="margin-top:8px"><span class="od-pill fire">${icon("flame")} ${S.streak}-day streak</span><span class="od-pill">${icon("trophy")} Best ${S.best}</span>${S.freeze?`<span class="od-pill" title="Covers one missed day">${icon("shield")} Shield ×${S.freeze}</span>`:""}</div>
+    <div class="od-bar" style="--p:${p.pct}%"><i></i></div><div class="od-sub">${S.xp} XP total · ${p.need-p.cur} to level ${p.l+1}</div>
+    <div class="pf-acts"><button class="btn" id="acShare" type="button">${icon("share")} Share my orbit</button><a class="btn g" href="#/profile">Badges &amp; quests ›</a></div></div></div>
+  <h2>Account stats</h2><div class="pf-stats">${tile(p.l,"level")}${tile(S.xp,"total XP")}${tile(S.streak,"day streak")}${tile(S.best,"best streak")}${tile(savedNow,"titles saved")}${tile(S.stats.started,"titles started")}${tile(S.stats.opened,"pages explored")}${tile(S.stats.peeks,"quick peeks")}${tile(S.stats.quests,"quests cleared")}${tile(got+" / "+BADGES.length,"badges")}${tile(S.stats.days,"days visited")}${tile(S.freeze,"streak shields")}</div>
+  <div class="set-row"><span></span><button class="btn g" id="acReset" type="button">Reset progress</button></div></div>`;
+ const sh=el.querySelector("#acShare");if(sh)sh.onclick=async()=>{
+  const txt=`I'm level ${p.l} (${rank(p.l)}) on X-Lunar with a ${S.streak}-day streak!`,url=location.href.split("#")[0];
+  try{if(navigator.share){await navigator.share({title:"X-Lunar",text:txt,url});return}}catch(e){if(e?.name==="AbortError")return}
+  try{await navigator.clipboard.writeText(txt+" "+url);toast("share","Copied","Paste it anywhere to share",true)}catch{prompt("Copy this:",txt+" "+url)}
+ };
+ const rs=el.querySelector("#acReset");if(rs)rs.onclick=()=>{if(confirm("Reset your level, streak and badges on this device?")){S=blank();daily();save();render()}};
+};
 window.profileView=()=>{profileRender()};
-function render(){chip();dashRender();if(document.querySelector(".pf"))profileRender()}
+function render(){chip();dashRender();if(document.querySelector(".pf"))profileRender();const ab=document.getElementById("acctBox");if(ab)window.accountView(ab)}
 
 /* ---------- hooks ---------- */
 const T=store.touch.bind(store),G=store.toggle.bind(store);

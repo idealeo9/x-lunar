@@ -229,8 +229,19 @@ function library(){
  app.innerHTML=`<h2>Continue</h2>${gridHTML(f(s.cont))}<h2>Saved</h2>${gridHTML(f(s.saved))}${window.libExtrasHTML?window.libExtrasHTML():""}`;
 }
 
+let savedFilter="all";
+function savedView(){
+ const s=store.get().saved,F=[["all","All"],["anime","Anime"],["movie","Movies"],["series","Series"]];
+ const n=k=>k==="all"?s.length:s.filter(x=>x.cat===k).length;
+ const list=savedFilter==="all"?s:s.filter(x=>x.cat===savedFilter);
+ app.innerHTML=`<section class="saved-page"><h1>Saved</h1><p class="mu">${s.length?`${s.length} saved title${s.length===1?"":"s"}, kept on this device.`:"Everything you save shows up here."}</p>
+  ${s.length?`<div class="chips" id="savedChips">${F.map(([k,t])=>`<button type="button" class="${k===savedFilter?"on":""}" data-f="${k}">${t} · ${n(k)}</button>`).join("")}</div>`:""}
+  ${s.length?(list.length?gridHTML(list.map(x=>({...x}))):'<p class="empty">Nothing saved in this category yet.</p>'):`<div class="saved-empty">${ic("moon")}<b>Nothing saved yet</b><span>Open any anime, movie or series and tap <b>Save</b>. It will appear here.</span><span class="chips"><a href="#/anime">Browse anime</a><a href="#/movies">Browse movies</a><a href="#/series">Browse series</a></span></div>`}</section>`;
+ const c=$("#savedChips");if(c)c.onclick=e=>{const b=e.target.closest("button[data-f]");if(!b)return;savedFilter=b.dataset.f;savedView()};
+}
+
 let setTab="style";
-const SET_TABS=[["style","Style"],["buttons","Buttons"],["accent","Accent"],["info","Info colour"],["data","Data"],["about","About"]];
+const SET_TABS=[["account","Account"],["style","Style"],["buttons","Buttons"],["accent","Accent"],["info","Info colour"],["data","Data"],["about","About"]];
 const switchRow=(id,label,hint,on)=>`<div class="set-row"><label for="${id}">${label}<small>${hint}</small></label><span class="switch"><input type="checkbox" id="${id}" ${on?"checked":""}><span></span></span></div>`;
 const swatchGrid=(id,list,cur)=>`<div class="swatches" id="${id}">${list.map(([n,c])=>`<button type="button" class="swatch${c.toLowerCase()===cur.toLowerCase()?" on":""}" data-c="${c}" style="--s1:${c};--s2:${c}"><i></i>${n}</button>`).join("")}</div>`;
 function settingsView(){
@@ -242,7 +253,8 @@ function settingsView(){
 const previewHTML=()=>`<div class="set-card preview-card"><h2>Preview</h2><div class="preview-row"><button class="btn" type="button">${ic("play")} Primary</button><button class="btn g" type="button">${ic("check")} Secondary</button><span class="chips" style="margin:0"><a class="on" href="#/settings">Active</a><a href="#/settings">Chip</a></span></div></div>`;
 function settingsBody(){
  const t=themeGet(),body=$("#setBody");let h="";
- if(setTab==="style")h=`<div class="set-card"><h2>Button style</h2><p class="mu">Buttons are outlined by default: only the border is coloured.</p>
+ if(setTab==="account")h=`<div id="acctBox"></div>`;
+ else if(setTab==="style")h=`<div class="set-card"><h2>Button style</h2><p class="mu">Buttons are outlined by default: only the border is coloured.</p>
   ${switchRow("fillT","Filled buttons","Colour the whole button instead of only its border",t.fill)}
   ${switchRow("glassT","Liquid glass","Frosted, glossy buttons and tab bar",t.glass)}
   ${switchRow("glowT","Border glow","A soft glow around coloured borders",t.glow)}
@@ -265,6 +277,7 @@ function settingsBody(){
   <div class="info-card"><p><b>OWNER :</b> HAISAM</p><p><b>MADE IN 2026</b></p><p class="mu">${APP_NAME} uses public endpoints and does not require an account.</p></div>
   <h2>Sources</h2><ul class="info-list"><li>Anime catalog: AniList, with Jikan (MyAnimeList) as automatic backup.</li><li>Movie &amp; series catalog: Cinemeta and AnyPlay public APIs (no API key).</li><li>Playback: third-party streaming embeds; availability may vary by title and region.</li><li>Free public-domain films come from the Internet Archive.</li><li>Parallel requests plus in-memory and service-worker caching.</li></ul></div>`;
  body.innerHTML=h;
+ if(setTab==="account"&&window.accountView)window.accountView($("#acctBox"));
  const on=(id,ev,fn)=>{const el=$("#"+id);if(el)el[ev]=fn};
  on("fillT","onchange",e=>themeSet({fill:e.target.checked}));on("glassT","onchange",e=>themeSet({glass:e.target.checked}));on("glowT","onchange",e=>themeSet({glow:e.target.checked}));if(window.fxSettingsBind)window.fxSettingsBind();
  on("resetTheme","onclick",()=>{themeSet(THEME_DEFAULT);settingsBody()});
@@ -294,10 +307,10 @@ async function route(){
  const[path,qs]=(location.hash.slice(1)||"/").split("?"),q=new URLSearchParams(qs||""),p=path.split("/").filter(Boolean);
  if(p[0]==="manga"||p[0]==="read"){location.replace("#/movies");return}
  if(p[0]!=="search")$("#q").value="";
- const tab=!p.length?"home":({anime:"anime",watch:"anime",movies:"movies",movie:"movies",series:"series",settings:"settings",info:"settings"})[p[0]]||"";
+ const tab=!p.length?"home":({anime:"anime",watch:"anime",movies:"movies",movie:"movies",series:"series",settings:"settings",info:"settings",saved:"saved"})[p[0]]||"";
  document.querySelectorAll("#tabs a").forEach(x=>x.classList.toggle("on",x.dataset.t===tab));
  try{
-  if(!p.length)await home();else if(p[0]==="search")await searchView(q.get("q")||"");else if(p[0]==="anime"&&!p[1])await catalogTab("anime",q);else if(p[0]==="anime")await detail("anime",p[1]);else if(p[0]==="movies")await moviesTab(q);else if(p[0]==="series"&&!p[1])await seriesTab(q);else if(p[0]==="series")await seriesView(decodeURIComponent(p.slice(1).join("/")));else if(p[0]==="movie"&&p[1])await movieView(decodeURIComponent(p.slice(1).join("/")));else if(p[0]==="calendar")await window.calendarView();else if(p[0]==="watch")await watch(p[1],q);else if(p[0]==="settings"||p[0]==="info")settingsView();else if(p[0]==="library")library();else if(p[0]==="profile"&&window.profileView)window.profileView();else location.hash="#/";
+  if(!p.length)await home();else if(p[0]==="saved")savedView();else if(p[0]==="search")await searchView(q.get("q")||"");else if(p[0]==="anime"&&!p[1])await catalogTab("anime",q);else if(p[0]==="anime")await detail("anime",p[1]);else if(p[0]==="movies")await moviesTab(q);else if(p[0]==="series"&&!p[1])await seriesTab(q);else if(p[0]==="series")await seriesView(decodeURIComponent(p.slice(1).join("/")));else if(p[0]==="movie"&&p[1])await movieView(decodeURIComponent(p.slice(1).join("/")));else if(p[0]==="calendar")await window.calendarView();else if(p[0]==="watch")await watch(p[1],q);else if(p[0]==="settings"||p[0]==="info")settingsView();else if(p[0]==="library")library();else if(p[0]==="profile"&&window.profileView)window.profileView();else location.hash="#/";
  }catch(e){console.error(e);if(stale(token))return;fail(e);const r=$("#retryView");if(r)r.onclick=()=>route()}
 }
 $("#sf").onsubmit=e=>{e.preventDefault();location.hash="#/search?q="+encodeURIComponent($("#q").value)};
