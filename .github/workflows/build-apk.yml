@@ -1,5 +1,7 @@
 name: Build X-Lunar APK
 on: [workflow_dispatch, push]
+permissions:
+  contents: write
 jobs:
   apk:
     runs-on: ubuntu-latest
@@ -17,3 +19,10 @@ jobs:
         run: ./build-apk.sh
       - uses: actions/upload-artifact@v4
         with: { name: X-Lunar-apk, path: X-Lunar-32.apk }
+      - name: Publish APK as a GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "apk-${{ github.run_number }}" X-Lunar-32.apk \
+            --title "X-Lunar APK (build ${{ github.run_number }})" \
+            --notes "Install: download X-Lunar-32.apk on your phone and allow installing unknown apps."
