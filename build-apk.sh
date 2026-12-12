@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Builds a signed X-Lunar APK. Needs: JDK 17+, Android SDK (ANDROID_HOME), Node 18+.
+# Builds a signed X-Lunar APK. Needs: JDK 21+, Android SDK (ANDROID_HOME), Node 18+.
 set -euo pipefail
 cd "$(dirname "$0")"
 : "${ANDROID_HOME:?Set ANDROID_HOME to your Android SDK folder (Android Studio installs one)}"
-command -v java >/dev/null || { echo "Install JDK 17+"; exit 1; }
+command -v java >/dev/null || { echo "Install JDK 21+"; exit 1; }
 
 npm ci
 npx cap sync android

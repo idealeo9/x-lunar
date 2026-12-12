@@ -1,6 +1,6 @@
 # X-Lunar Android (Capacitor wrapper of x-lunar-pwa v32)
 
-Build: `./build-apk.sh` (needs JDK 17+, Android SDK with platform 35 + build-tools, Node 18+).
+Build: `./build-apk.sh` (needs JDK 21+, Android SDK with platform 35 + build-tools, Node 18+).
 No SDK locally? Push this folder to a GitHub repo; the included Actions workflow builds and uploads X-Lunar-32.apk.
 
 ## Ad shield (android/app/src/main/java/com/xlunar/app)
