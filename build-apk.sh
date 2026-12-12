@@ -23,6 +23,7 @@ cd android
   -PXL_STORE="$KS" -PXL_STORE_PASS="$PASS" -PXL_KEY_ALIAS=xlunar -PXL_KEY_PASS="$PASS"
 
 APK=app/build/outputs/apk/release/app-release.apk
-"$ANDROID_HOME"/build-tools/*/apksigner verify --verbose "$APK" | head -5
+APKSIGNER="$(ls -d "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)"
+"$APKSIGNER" verify --verbose "$APK" | head -5
 cp "$APK" ../X-Lunar-32.apk
 echo "Done: $(cd .. && pwd)/X-Lunar-32.apk"
