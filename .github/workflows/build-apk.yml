@@ -1,4 +1,4 @@
-name: Build X-Lunar APK
+name: Build X-Lunar (APK + Windows)
 on: [workflow_dispatch, push]
 permissions:
   contents: write
@@ -30,3 +30,27 @@ jobs:
           gh release create "apk-${{ github.run_number }}" X-Lunar-32.apk \
             --title "X-Lunar APK (build ${{ github.run_number }})" \
             --notes "$(git log -1 --pretty=%s)"
+  windows:
+    needs: apk
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Stamp build number
+        run: |
+          echo "window.XL_BUILD=${{ github.run_number }};" > www/version.js
+          sed -i 's/const V="[^"]*"/const V="xlunar-b${{ github.run_number }}"/' www/sw.js
+      - name: Build Windows installer (Rust / Tauri)
+        run: |
+          npm install --no-save @tauri-apps/cli@2
+          npx tauri build --bundles nsis
+          cp src-tauri/target/release/bundle/nsis/*-setup.exe X-Lunar-Setup.exe
+      - name: Attach .exe to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "apk-${{ github.run_number }}" X-Lunar-Setup.exe --clobber

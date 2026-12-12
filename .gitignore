@@ -6,3 +6,5 @@ android/.gradle/
 *.pass
 *.apk
 local.properties
+src-tauri/target/
+src-tauri/gen/
